@@ -1,0 +1,3 @@
+torch>=2.4
+triton>=3.0
+numpy>=1.26

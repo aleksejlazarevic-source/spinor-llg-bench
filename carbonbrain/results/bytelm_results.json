@@ -1,0 +1,217 @@
+{
+  "StandardGPT": {
+    "params": 852864,
+    "train_s": 19.7,
+    "curve": [
+      {
+        "step": 250,
+        "val_bpb": 2.3103
+      },
+      {
+        "step": 500,
+        "val_bpb": 2.0559
+      },
+      {
+        "step": 1000,
+        "val_bpb": 1.8654
+      },
+      {
+        "step": 1500,
+        "val_bpb": 1.7838
+      },
+      {
+        "step": 1600,
+        "val_bpb": 1.7782
+      }
+    ],
+    "val_1x": 1.7526,
+    "val_2x": 2.3661,
+    "val_4x": 3.6966,
+    "val_8x": 4.5333,
+    "drift_4x": 1.944,
+    "drift_8x": 2.7807,
+    "test_1x": 1.8719,
+    "test_4x": 3.7687,
+    "k_extrap": {},
+    "fp_loss": 0.0,
+    "antipode_res": 0.0,
+    "lyap_lambda": 0.2812,
+    "kick_recovery_pct": 0.0,
+    "s_act_outlier": 8.46,
+    "w8a8_bpb": 1.7763,
+    "delta_w8a8": 0.0237,
+    "glial_tension": 0.0,
+    "glial_r": 0.0,
+    "glial_auroc": 0.5,
+    "ms_128": 10.39,
+    "vram_128_mb": 44.3,
+    "ms_512": 10.96,
+    "vram_512_mb": 138.3,
+    "sample": "Prince Andrew looked at the crowds of her side of the\r\nman was on which did not recruits preparation of him and to tears. He\r\nsaid to the staff of the reception round him and began aneattes an anum\r\nofffi"
+  },
+  "LoopedGPT": {
+    "params": 425465,
+    "train_s": 30.3,
+    "curve": [
+      {
+        "step": 250,
+        "val_bpb": 2.3068
+      },
+      {
+        "step": 500,
+        "val_bpb": 2.0848
+      },
+      {
+        "step": 1000,
+        "val_bpb": 1.8942
+      },
+      {
+        "step": 1500,
+        "val_bpb": 1.7932
+      },
+      {
+        "step": 1600,
+        "val_bpb": 1.7861
+      }
+    ],
+    "val_1x": 1.7561,
+    "val_2x": 2.4733,
+    "val_4x": 3.9644,
+    "val_8x": 4.9881,
+    "drift_4x": 2.2083,
+    "drift_8x": 3.2321,
+    "test_1x": 1.8868,
+    "test_4x": 3.9641,
+    "k_extrap": {
+      "6": 1.7763,
+      "8": 1.8276,
+      "12": 2.1443,
+      "16": 2.6652
+    },
+    "fp_loss": 0.06409,
+    "antipode_res": 0.06409,
+    "lyap_lambda": 0.1087,
+    "kick_recovery_pct": -146.6,
+    "s_act_outlier": 8.88,
+    "w8a8_bpb": 1.7804,
+    "delta_w8a8": 0.0244,
+    "glial_tension": 0.0,
+    "glial_r": 0.0,
+    "glial_auroc": 0.5,
+    "ms_128": 15.58,
+    "vram_128_mb": 69.4,
+    "ms_512": 20.47,
+    "vram_512_mb": 246.5,
+    "sample": "Prince Andrew looked at the count Rost\u00f3v to be the sick crowd.\r\n\r\n\u201cS\u00f3nya, I have shouted some of the bringing at all the part of it of\r\nthis in front of yone. Bennagey, ardeve onich\u00f3nosatiled lasperi"
+  },
+  "PairwiseLLGGlial": {
+    "params": 447884,
+    "train_s": 144.7,
+    "curve": [
+      {
+        "step": 250,
+        "val_bpb": 2.3556
+      },
+      {
+        "step": 500,
+        "val_bpb": 2.0811
+      },
+      {
+        "step": 1000,
+        "val_bpb": 1.8944
+      },
+      {
+        "step": 1500,
+        "val_bpb": 1.8099
+      },
+      {
+        "step": 1600,
+        "val_bpb": 1.8054
+      }
+    ],
+    "val_1x": 1.7805,
+    "val_2x": 1.7744,
+    "val_4x": 1.7383,
+    "val_8x": 1.7754,
+    "drift_4x": -0.0423,
+    "drift_8x": -0.0051,
+    "test_1x": 1.8976,
+    "test_4x": 1.8508,
+    "k_extrap": {
+      "6": 1.7973,
+      "8": 1.902,
+      "12": 2.2276,
+      "16": 2.3753
+    },
+    "fp_loss": 0.04605,
+    "antipode_res": 0.02753,
+    "lyap_lambda": 0.0299,
+    "kick_recovery_pct": 48.9,
+    "s_act_outlier": 1.73,
+    "w8a8_bpb": 1.7979,
+    "delta_w8a8": 0.0173,
+    "glial_tension": 0.151,
+    "glial_r": -0.0802,
+    "glial_auroc": 0.4731,
+    "ms_128": 47.0,
+    "vram_128_mb": 329.2,
+    "ms_512": 267.75,
+    "vram_512_mb": 3315.5,
+    "sample": "Prince Andrew looked at the army, Rost\u00f3v took out to\r\nhim. Napoleon for inner the resolute bent so collecting to a\r\nconstant and good when the sight should be arrived glance. Now only they were\r\nquestion"
+  },
+  "AssocHouseholderLLG": {
+    "params": 450188,
+    "train_s": 138.2,
+    "curve": [
+      {
+        "step": 250,
+        "val_bpb": 2.2815
+      },
+      {
+        "step": 500,
+        "val_bpb": 2.0529
+      },
+      {
+        "step": 1000,
+        "val_bpb": 1.8744
+      },
+      {
+        "step": 1500,
+        "val_bpb": 1.7915
+      },
+      {
+        "step": 1600,
+        "val_bpb": 1.7848
+      }
+    ],
+    "val_1x": 1.7614,
+    "val_2x": 1.7539,
+    "val_4x": 1.7184,
+    "val_8x": 1.7598,
+    "drift_4x": -0.0429,
+    "drift_8x": -0.0016,
+    "test_1x": 1.8831,
+    "test_4x": 1.8313,
+    "k_extrap": {
+      "6": 1.7779,
+      "8": 1.8755,
+      "12": 2.2172,
+      "16": 2.4152
+    },
+    "fp_loss": 0.04165,
+    "antipode_res": 0.0315,
+    "lyap_lambda": 0.0464,
+    "kick_recovery_pct": 42.7,
+    "s_act_outlier": 1.73,
+    "w8a8_bpb": 1.7785,
+    "delta_w8a8": 0.0172,
+    "glial_tension": 0.15,
+    "glial_r": -0.1045,
+    "glial_auroc": 0.4524,
+    "ms_128": 70.91,
+    "vram_128_mb": 243.1,
+    "ms_512": 162.44,
+    "vram_512_mb": 945.3,
+    "sample": "Prince Andrew looked at the crowds of her that it words to be post\r\nto see not at the ball and the scolling at the ten battle and grown\r\nas this impossible had bring man, and because the columns and of th"
+  }
+}

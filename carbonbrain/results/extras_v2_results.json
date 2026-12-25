@@ -1,0 +1,98 @@
+{
+  "long_context_b2": {
+    "StandardGPT (SDPA)": {
+      "1024": {
+        "ms": 10.63,
+        "vram_mb": 76.0
+      },
+      "2048": {
+        "ms": 8.7,
+        "vram_mb": 139.1
+      },
+      "4096": {
+        "ms": 15.07,
+        "vram_mb": 273.0
+      },
+      "8192": {
+        "ms": 42.7,
+        "vram_mb": 541.2
+      }
+    },
+    "LoopedGPT (SDPA K=6)": {
+      "1024": {
+        "ms": 13.09,
+        "vram_mb": 129.0
+      },
+      "2048": {
+        "ms": 16.82,
+        "vram_mb": 247.6
+      },
+      "4096": {
+        "ms": 35.06,
+        "vram_mb": 492.2
+      },
+      "8192": {
+        "ms": 111.48,
+        "vram_mb": 982.0
+      }
+    },
+    "AssocLLG v2 (Triton)": {
+      "1024": {
+        "ms": 30.78,
+        "vram_mb": 244.8
+      },
+      "2048": {
+        "ms": 51.76,
+        "vram_mb": 479.1
+      },
+      "4096": {
+        "ms": 103.37,
+        "vram_mb": 955.6
+      },
+      "8192": {
+        "ms": 217.84,
+        "vram_mb": 1908.7
+      }
+    }
+  },
+  "cudagraph_streaming": {
+    "ctx_128": {
+      "bytes_per_sec": 472.8,
+      "ms_per_byte": 2.115,
+      "state_kb": 159.0
+    },
+    "ctx_4096": {
+      "bytes_per_sec": 461.8,
+      "ms_per_byte": 2.165,
+      "state_kb": 159.0
+    }
+  },
+  "quant_and_radar": {
+    "exact_same_batch_quant": {
+      "AssocLLG_v2": {
+        "dW8A8": 0.00014,
+        "dQ15": 0.000121
+      },
+      "StandardGPT": {
+        "dW8A8": 0.00379,
+        "dQ15": -8.3e-05
+      }
+    },
+    "longest_match_radar": {
+      "pk_512": {
+        "pure_acc_pct": 0.0,
+        "radar_acc_pct": 100.0,
+        "pure_bpb": 11.923,
+        "radar_bpb": 0.0
+      },
+      "pk_1024": {
+        "pure_acc_pct": 0.0,
+        "radar_acc_pct": 100.0,
+        "pure_bpb": 12.022,
+        "radar_bpb": 0.001
+      },
+      "test_4x_pure_bpb": 1.9706,
+      "test_4x_radar_bpb": 2.0107
+    }
+  }
+}

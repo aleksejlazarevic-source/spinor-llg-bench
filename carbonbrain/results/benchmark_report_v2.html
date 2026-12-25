@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>CarbonBrain v2 Benchmark</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+    color: var(--foreground);
+    line-height: 1.4;
+    font-size: 13px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 12px 14px;
+  }
+  .kpi .label {
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+  }
+  .kpi .val {
+    font-size: 20px;
+    font-weight: 750;
+    margin: 3px 0 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi .delta {
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 10px);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .grid-2 .card { margin-bottom: 0; }
+  .card h2 {
+    font-size: 13.5px;
+    font-weight: 650;
+    margin-bottom: 2px;
+  }
+  .card .desc {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-bottom: 8px;
+  }
+  .legend {
+    display: flex;
+    gap: 11px;
+    flex-wrap: wrap;
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    margin-bottom: 6px;
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dash {
+    width: 12px;
+    height: 0;
+    border-top: 2px dashed;
+    display: inline-block;
+  }
+  .chart-box {
+    width: 100%;
+    height: 195px;
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: 6px 7px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th {
+    color: var(--muted-foreground);
+    font-weight: 600;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    background: var(--secondary);
+  }
+  tr.hl td {
+    background: color-mix(in srgb, var(--success) 10%, transparent);
+  }
+  .good { color: var(--success); font-weight: 650; }
+  .bad { color: var(--destructive); font-weight: 650; }
+  .warn { color: var(--warning); font-weight: 650; }
+  .info { color: var(--info); font-weight: 650; }
+  .note {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    margin-top: 8px;
+  }
+  @media (max-width: 600px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="label">EVAL mod 5 OOD</div>
+      <div class="val good">80.2%</div>
+      <div class="delta">D10: <strong>70.2%</strong> vs GPT 30.0%</div>
+    </div>
+    <div class="kpi">
+      <div class="label">16&times; Context Drift</div>
+      <div class="val good">&minus;0.035 bpb</div>
+      <div class="delta">1.762&rarr;1.727 (GPT +3.32)</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Triton @ T=4096</div>
+      <div class="val info">13.3&times; faster</div>
+      <div class="delta">81.1 ms vs 1,077 ms (2&times; VRAM)</div>
+    </div>
+    <div class="kpi">
+      <div class="label">Lyapunov <span style="text-transform:none">&lambda;<sub>L</sub></span></div>
+      <div class="val good">&minus;0.0224</div>
+      <div class="delta">69% kick rec &middot; 473 B/s O(1)</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>1. EVAL mod 5 OOD Breakout (~115K Params)</h2>
+      <div class="desc">6,000 steps on 2&ndash;5 ops (&lsquo;=&rsquo; only, zero CoT). Zero-shot 7&ndash;10 ops &amp; Q1.15.</div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--destructive)"></i>StandardGPT</span>
+        <span><i class="dot" style="background:var(--warning)"></i>LoopedGPT</span>
+        <span><i class="dot" style="background:var(--success)"></i>AssocLLG v2</span>
+      </div>
+      <div class="chart-box"><svg id="chart-eval" viewBox="0 0 340 195"></svg></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Fused Triton Step Latency (B=4, Log Scale)</h2>
+      <div class="desc">Custom Triton WY + LLG + EMA fwd/bwd. Pairwise OOMs at T&ge;2048.</div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--destructive)"></i>Pairwise</span>
+        <span><i class="dot" style="background:var(--chart-4, #a78bfa)"></i>v1 PyTorch</span>
+        <span><i class="dot" style="background:var(--success)"></i>v2 Triton</span>
+        <span><i class="dash" style="border-color:var(--warning)"></i>LoopedGPT</span>
+      </div>
+      <div class="chart-box"><svg id="chart-scaling" viewBox="0 0 340 195"></svg></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>3. 16&times; Context Extrapolation (L=128&rarr;2048)</h2>
+      <div class="desc">War &amp; Peace raw bytes (V=256). Trained only at L=128.</div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--destructive)"></i>StandardGPT</span>
+        <span><i class="dot" style="background:var(--warning)"></i>LoopedGPT</span>
+        <span><i class="dot" style="background:var(--success)"></i>AssocLLG v2</span>
+      </div>
+      <div class="chart-box"><svg id="chart-ctx" viewBox="0 0 340 195"></svg></div>
+    </div>
+
+    <div class="card">
+      <h2>4. Contractive K-Extrapolation (K=4&rarr;24)</h2>
+      <div class="desc">Stochastic K + tangent hinge cuts K=16 drift 5.2&times; &amp; flips &lambda;<sub>L</sub>&lt;0.</div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--warning)"></i>LoopedGPT</span>
+        <span><i class="dash" style="border-color:var(--chart-4, #a78bfa)"></i>LLG v1</span>
+        <span><i class="dot" style="background:var(--success)"></i>LLG v2</span>
+      </div>
+      <div class="chart-box"><svg id="chart-k" viewBox="0 0 340 195"></svg></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>5. War &amp; Peace Byte-LM Pure Neural Core &amp; Tier-3 Memory Ablation</h2>
+    <div class="desc">Pure neural models trained 2,400 steps @ L=128 (zero Norm/RoPE on LLG). Same-batch W8A8 &Delta; on identical 16-batch eval.</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Model / Variant</th>
+          <th>Params</th>
+          <th>Val 1&times;</th>
+          <th>Val 4&times;</th>
+          <th>Val 16&times;</th>
+          <th>Lyap <span style="text-transform:none">&lambda;<sub>L</sub></span></th>
+          <th>Kick Rec</th>
+          <th>S<sub>act</sub></th>
+          <th>&Delta;W8A8</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>StandardGPT (4L RoPE)</td>
+          <td>853K</td>
+          <td>1.695</td>
+          <td class="bad">3.701</td>
+          <td class="bad">5.017</td>
+          <td class="bad">+0.331</td>
+          <td class="bad">0.0%</td>
+          <td class="bad">9.60&times;</td>
+          <td>+0.00379</td>
+        </tr>
+        <tr>
+          <td>LoopedGPT Stoch-K (K=6)</td>
+          <td>425K</td>
+          <td>1.708</td>
+          <td class="bad">3.957</td>
+          <td class="bad">5.193</td>
+          <td class="bad">+0.095</td>
+          <td class="bad">&minus;362%</td>
+          <td class="bad">13.42&times;</td>
+          <td>&mdash;</td>
+        </tr>
+        <tr class="hl">
+          <td><strong>AssocLLG v2 (Triton Pure)</strong></td>
+          <td><strong>450K</strong></td>
+          <td>1.762</td>
+          <td class="good">1.734</td>
+          <td class="good">1.727</td>
+          <td class="good">&minus;0.022</td>
+          <td class="good">69.0%</td>
+          <td class="good">1.73&times;</td>
+          <td class="good">+0.00014</td>
+        </tr>
+        <tr>
+          <td>+ Tier-3 (3.5 MiB Hash + Gated Copy)</td>
+          <td>+8K gate</td>
+          <td class="good">1.745</td>
+          <td class="good">1.711</td>
+          <td>&mdash;</td>
+          <td colspan="4" style="text-align:left;color:var(--muted-foreground)">Test 4&times;: 1.855&rarr;<strong class="good">1.814</strong> (&minus;0.041); Longest-Match Radar (g=1.25): <strong class="good">100%</strong> PK@512/1024</td>
+        </tr>
+      </tbody>
+    </table>
+    <div class="note">
+      <strong>Streaming O(1) (CUDA Graph, K=6):</strong> <span class="good">472.8 B/s</span> @ ctx=128 &amp; <span class="good">461.8 B/s</span> @ ctx=4096 (flat <span class="info">159 KB</span> state, 0.00e+00 parity) &middot; <strong>Unsupervised Glial Sensor:</strong> inverted spin-glass resting susceptibility gives <span class="info">|r| = 0.359</span>, <span class="info">AUROC = 0.693</span> on byte surprise.
+    </div>
+  </div>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const cs = getComputedStyle(document.documentElement);
+const C = {
+  fg: cs.getPropertyValue("--foreground").trim() || "#e6edf7",
+  muted: cs.getPropertyValue("--muted-foreground").trim() || "#8ea0be",
+  grid: cs.getPropertyValue("--border").trim() || "#243047",
+  good: cs.getPropertyValue("--success").trim() || "#34d399",
+  bad: cs.getPropertyValue("--destructive").trim() || "#fb7185",
+  warn: cs.getPropertyValue("--warning").trim() || "#fbbf24",
+  info: cs.getPropertyValue("--info").trim() || "#38bdf8",
+  c4: cs.getPropertyValue("--chart-4").trim() || "#a78bfa",
+};
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, String(v));
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function txt(s, x, y, attrs, parent) {
+  const t = el("text", { x, y, ...attrs }, parent);
+  t.textContent = s;
+  return t;
+}
+
+// 1. EVAL mod 5 Grouped Bars
+(function () {
+  const svg = document.getElementById("chart-eval");
+  const W = 340, H = 195, ml = 34, mr = 8, mt = 14, mb = 28;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const cats = ["ID", "OOD 7-10", "Best-K", "Depth-10", "Q1.15"];
+  const series = [
+    { color: C.bad, vals: [83.4, 23.4, 23.4, 25.6, 23.3] },
+    { color: C.warn, vals: [99.2, 37.0, 37.0, 30.0, 36.8] },
+    { color: C.good, vals: [99.0, 79.6, 80.2, 70.2, 79.4] },
+  ];
+  for (let yv = 0; yv <= 100; yv += 20) {
+    const y = mt + ph * (1 - yv / 100);
+    el("line", { x1: ml, y1: y, x2: W - mr, y2: y, stroke: C.grid, opacity: yv === 20 ? 0.9 : 0.45, "stroke-dasharray": yv === 20 ? "3,3" : "" }, svg);
+    txt(yv + "%", ml - 4, y + 3, { fill: C.muted, "font-size": 9, "text-anchor": "end" }, svg);
+  }
+  const gw = pw / cats.length, bw = 13;
+  cats.forEach((cat, ci) => {
+    const cx = ml + ci * gw + gw / 2;
+    txt(cat, cx, H - 9, { fill: C.fg, "font-size": 9.5, "text-anchor": "middle" }, svg);
+    series.forEach((s, si) => {
+      const v = s.vals[ci];
+      const bx = cx + (si - 1) * (bw + 2) - bw / 2;
+      const bh = ph * (v / 100);
+      const by = mt + ph - bh;
+      el("rect", { x: bx, y: by, width: bw, height: bh, rx: 2.5, fill: s.color, opacity: si === 2 ? 0.95 : 0.78 }, svg);
+      if (si === 2 || ci === 1 || ci === 3) {
+        txt(v.toFixed(0), bx + bw / 2, by - 3, { fill: si === 2 ? C.good : C.muted, "font-size": 8.5, "font-weight": si === 2 ? "700" : "500", "text-anchor": "middle" }, svg);
+      }
+    });
+  });
+})();
+
+// 2. Triton Scaling Log Chart
+(function () {
+  const svg = document.getElementById("chart-scaling");
+  const W = 340, H = 195, ml = 42, mr = 14, mt = 14, mb = 28;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const xs = [128, 512, 1024, 2048, 4096];
+  const xPos = i => ml + (i / (xs.length - 1)) * pw;
+  const minLog = Math.log10(8), maxLog = Math.log10(1500);
+  const yPos = v => mt + ph * (1 - (Math.log10(v) - minLog) / (maxLog - minLog));
+
+  [10, 30, 100, 300, 1000].forEach(yv => {
+    const y = yPos(yv);
+    el("line", { x1: ml, y1: y, x2: W - mr, y2: y, stroke: C.grid, opacity: 0.45 }, svg);
+    txt(yv + "ms", ml - 4, y + 3, { fill: C.muted, "font-size": 9, "text-anchor": "end" }, svg);
+  });
+  xs.forEach((xv, i) => txt(xv, xPos(i), H - 9, { fill: C.fg, "font-size": 9.5, "text-anchor": "middle" }, svg));
+
+  const lines = [
+    { color: C.bad, dash: "", pts: [[0, 47.92], [1, 87.82], [2, 282.98]], oom: true },
+    { color: C.c4, dash: "", pts: [[0, 71.85], [1, 169.48], [2, 339.67], [3, 550.31], [4, 1077.02]] },
+    { color: C.warn, dash: "4,3", pts: [[0, 14.50], [1, 13.06], [2, 15.18], [3, 28.41], [4, 60.64]] },
+    { color: C.good, dash: "", pts: [[0, 31.77], [1, 38.30], [2, 49.12], [3, 47.59], [4, 81.09]], bold: true },
+  ];
+  lines.forEach(L => {
+    const d = L.pts.map(([i, v], k) => (k === 0 ? "M" : "L") + xPos(i).toFixed(1) + "," + yPos(v).toFixed(1)).join(" ");
+    el("path", { d, fill: "none", stroke: L.color, "stroke-width": L.bold ? 2.5 : 1.8, "stroke-dasharray": L.dash }, svg);
+    L.pts.forEach(([i, v]) => el("circle", { cx: xPos(i), cy: yPos(v), r: L.bold ? 3.5 : 2.8, fill: L.color }, svg));
+    if (L.oom) txt("OOM @ 2048+", xPos(2) + 4, yPos(283) + 14, { fill: C.bad, "font-size": 8.5, "font-weight": "700" }, svg);
+  });
+  txt("1077ms", xPos(4) - 2, yPos(1077) - 5, { fill: C.c4, "font-size": 9, "text-anchor": "end", "font-weight": "600" }, svg);
+  txt("81ms (13.3×)", xPos(4) - 2, yPos(81.1) - 6, { fill: C.good, "font-size": 9.5, "text-anchor": "end", "font-weight": "700" }, svg);
+})();
+
+// 3. 16x Context Extrapolation
+(function () {
+  const svg = document.getElementById("chart-ctx");
+  const W = 340, H = 195, ml = 34, mr = 14, mt = 14, mb = 28;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const xs = ["1×", "2×", "4×", "8×", "16×"];
+  const xPos = i => ml + (i / (xs.length - 1)) * pw;
+  const yPos = v => mt + ph * (1 - (v - 1.4) / 4.2);
+
+  [1.5, 2.5, 3.5, 4.5, 5.5].forEach(yv => {
+    const y = yPos(yv);
+    el("line", { x1: ml, y1: y, x2: W - mr, y2: y, stroke: C.grid, opacity: 0.45 }, svg);
+    txt(yv.toFixed(1), ml - 4, y + 3, { fill: C.muted, "font-size": 9, "text-anchor": "end" }, svg);
+  });
+  xs.forEach((lbl, i) => txt(lbl, xPos(i), H - 9, { fill: C.fg, "font-size": 9.5, "text-anchor": "middle" }, svg));
+
+  const lines = [
+    { color: C.bad, vals: [1.6949, 2.3667, 3.7013, 4.4918, 5.0170] },
+    { color: C.warn, vals: [1.7080, 2.5434, 3.9567, 4.7367, 5.1932] },
+    { color: C.good, vals: [1.7623, 1.7659, 1.7342, 1.7846, 1.7270], bold: true },
+  ];
+  lines.forEach(L => {
+    const d = L.vals.map((v, i) => (i === 0 ? "M" : "L") + xPos(i).toFixed(1) + "," + yPos(v).toFixed(1)).join(" ");
+    el("path", { d, fill: "none", stroke: L.color, "stroke-width": L.bold ? 2.6 : 1.8 }, svg);
+    L.vals.forEach((v, i) => el("circle", { cx: xPos(i), cy: yPos(v), r: L.bold ? 3.5 : 2.8, fill: L.color }, svg));
+  });
+  txt("5.19", xPos(4) - 4, yPos(5.19) - 5, { fill: C.warn, "font-size": 9, "font-weight": "700", "text-anchor": "end" }, svg);
+  txt("5.02", xPos(4) - 4, yPos(5.02) + 11, { fill: C.bad, "font-size": 9, "font-weight": "700", "text-anchor": "end" }, svg);
+  txt("1.727 (−0.035)", xPos(4) - 2, yPos(1.727) - 8, { fill: C.good, "font-size": 9.5, "font-weight": "700", "text-anchor": "end" }, svg);
+})();
+
+// 4. Contractive K-Extrapolation
+(function () {
+  const svg = document.getElementById("chart-k");
+  const W = 340, H = 195, ml = 34, mr = 14, mt = 14, mb = 28;
+  const pw = W - ml - mr, ph = H - mt - mb;
+  const ks = [4, 6, 8, 12, 16, 24];
+  const xPos = k => ml + ((k - 4) / 20) * pw;
+  const yPos = v => mt + ph * (1 - (v - 1.65) / 1.0);
+
+  el("rect", { x: xPos(4), y: mt, width: xPos(8) - xPos(4), height: ph, fill: C.info, opacity: 0.09 }, svg);
+  txt("Train K", (xPos(4) + xPos(8)) / 2, mt + 11, { fill: C.info, "font-size": 8.5, "text-anchor": "middle" }, svg);
+
+  [1.7, 1.9, 2.1, 2.3, 2.5].forEach(yv => {
+    const y = yPos(yv);
+    el("line", { x1: ml, y1: y, x2: W - mr, y2: y, stroke: C.grid, opacity: 0.45 }, svg);
+    txt(yv.toFixed(1), ml - 4, y + 3, { fill: C.muted, "font-size": 9, "text-anchor": "end" }, svg);
+  });
+  ks.forEach(k => txt("K=" + k, xPos(k), H - 9, { fill: C.fg, "font-size": 9, "text-anchor": "middle" }, svg));
+
+  const lines = [
+    { color: C.warn, dash: "", pts: [[4, 1.7570], [6, 1.7207], [8, 1.7344], [12, 1.8346], [16, 2.0194], [24, 2.5599]] },
+    { color: C.c4, dash: "4,3", pts: [[6, 1.7779], [8, 1.8755], [12, 2.2172], [16, 2.4152]] },
+    { color: C.good, dash: "", pts: [[4, 1.8402], [6, 1.7736], [8, 1.7769], [12, 1.8364], [16, 1.8960], [24, 1.9754]], bold: true },
+  ];
+  lines.forEach(L => {
+    const d = L.pts.map(([k, v], i) => (i === 0 ? "M" : "L") + xPos(k).toFixed(1) + "," + yPos(v).toFixed(1)).join(" ");
+    el("path", { d, fill: "none", stroke: L.color, "stroke-width": L.bold ? 2.6 : 1.8, "stroke-dasharray": L.dash }, svg);
+    L.pts.forEach(([k, v]) => el("circle", { cx: xPos(k), cy: yPos(v), r: L.bold ? 3.5 : 2.8, fill: L.color }, svg));
+  });
+  txt("2.56", xPos(24) - 2, yPos(2.56) - 5, { fill: C.warn, "font-size": 9, "font-weight": "700", "text-anchor": "end" }, svg);
+  txt("v1: 2.42", xPos(16), yPos(2.415) - 6, { fill: C.c4, "font-size": 9, "text-anchor": "middle" }, svg);
+  txt("v2: 1.98", xPos(24) - 2, yPos(1.975) - 7, { fill: C.good, "font-size": 9.5, "font-weight": "700", "text-anchor": "end" }, svg);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    line-height: 1.4;
+  }
+  .wrap { display: flex; flex-direction: column; gap: 14px; width: 100%; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+    font-size: 12px; color: var(--muted-foreground, var(--foreground));
+  }
+  .leg-item { display: flex; align-items: center; gap: 6px; }
+  .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .line-swatch { width: 16px; height: 0; border-top: 2px solid; display: inline-block; }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (max-width: 580px) {
+    .grid-3 { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 14px 16px;
+  }
+  .panel-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 8px; gap: 6px;
+  }
+  .panel-title { font-size: 13px; font-weight: 600; }
+  .panel-sub {
+    font-size: 11px; font-family: var(--font-mono, monospace);
+    color: var(--muted-foreground, var(--foreground)); opacity: 0.8;
+  }
+  .sec-label {
+    font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--muted-foreground, var(--foreground)); opacity: 0.8;
+    margin-bottom: 6px;
+  }
+  svg { display: block; width: 100%; overflow: visible; }
+  .axis-text {
+    font-size: 10px; font-family: var(--font-mono, monospace);
+    fill: var(--muted-foreground, var(--foreground)); opacity: 0.78;
+  }
+  .val-text {
+    font-size: 9.5px; font-family: var(--font-mono, monospace);
+    fill: var(--foreground); font-weight: 600;
+  }
+  .grid-line { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 3; }
+  .axis-line { stroke: var(--border); stroke-width: 1; }
+  .note {
+    font-size: 11px; color: var(--muted-foreground, var(--foreground)); opacity: 0.82;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="legend">
+    <span class="leg-item"><span class="swatch" style="background:var(--chart-2)"></span>RoPE (baseline)</span>
+    <span class="leg-item"><span class="swatch" style="background:var(--chart-4)"></span>Loxo (collapsed)</span>
+    <span class="leg-item"><span class="swatch" style="background:var(--chart-3)"></span>Loxo (&gamma;=0)</span>
+    <span class="leg-item"><span class="swatch" style="background:var(--chart-1)"></span>Loxo-Rel (full)</span>
+  </div>
+
+  <div>
+    <div class="sec-label">Accuracy (%) &mdash; In-Distribution vs. 2&times; Length Extrapolation (3-seed mean)</div>
+    <div class="grid-3" id="bar-grid"></div>
+  </div>
+
+  <div>
+    <div class="sec-label">Training Cross-Entropy Loss (steps 50&ndash;900, 3-seed mean; dashed = ablations)</div>
+    <div class="grid-3" id="line-grid"></div>
+  </div>
+
+  <div class="note">
+    Matched 3-layer, d=64, 4-head transformers (~150k params; Loxo-Rel adds only 12 scalar &gamma; parameters). Identical seeds &amp; data stream per task.
+  </div>
+</div>
+
+<script>
+const DATA = {"rel_offset": {"rope": {"id_mean": 99.9, "id_std": 0.2, "ood_mean": 89.7, "ood_std": 1.7, "ood_loss": 0.674, "steps": [1, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900], "loss": [59.1223, 3.2568, 1.6225, 0.3901, 0.0844, 0.0432, 0.0252, 0.0154, 0.0078, 0.0094, 0.0068, 0.0076, 0.0049, 0.006, 0.005, 0.0039, 0.0061, 0.0042, 0.0055]}, "loxo_collapsed": {"id_mean": 99.9, "id_std": 0.1, "ood_mean": 81.7, "ood_std": 1.3, "ood_loss": 1.5197, "steps": [1, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900], "loss": [59.1167, 3.2819, 2.0299, 0.6685, 0.1742, 0.0609, 0.0366, 0.0224, 0.0109, 0.0112, 0.0126, 0.0041, 0.0048, 0.0043, 0.0055, 0.0051, 0.0016, 0.0018, 0.001]}, "loxo_gamma0": {"id_mean": 100.0, "id_std": 0.0, "ood_mean": 89.4, "ood_std": 2.4, "ood_loss": 0.5359, "steps": [1, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900], "loss": [59.5285, 3.2026, 2.0837, 1.3167, 0.422, 0.162, 0.0053, 0.0028, 0.0006, 0.0003, 0.0002, 0.0009, 0.0002, 0.0001, 0.0005, 0.0002, 0.0001, 0.0002, 0.0005]}, "loxo_rel": {"id_mean": 100.0, "id_std": 0.0, "ood_mean": 98.6, "ood_std": 1.3, "ood_loss": 0.065, "steps": [1, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900], "loss": [59.5328, 3.2174, 2.1187, 1.322, 0.5975, 0.2597, 0.1285, 0.0163, 0.0063, 0.004, 0.0015, 0.0016, 0.0008, 0.0002, 0.0013, 0.0005, 0.0005, 0.0002, 0.0003]}}, "assoc_recall": {"rope": {"id_mean": 33.7, "id_std": 4.3, "ood_mean": 31.2, "ood_std": 2.7, "ood_loss": 1.611, "steps": [1, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900], "loss": [59.792, 1.8863, 1.8378, 1.734, 1.6753, 1.6919, 1.6517, 1.631, 1.6453, 1.6612, 1.6021, 1.6255, 1.5931, 1.5982, 1.5747, 1.6094, 1.582, 1.571, 1.5471]}, "loxo_collapsed": {"id_mean": 53.8, "id_std": 40.0, "ood_mean": 52.2, "ood_std": 38.8, "ood_loss": 1.2179, "steps": [1, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900], "loss": [59.8026, 1.9331, 1.7993, 1.738, 1.7019, 1.7072, 1.6584, 1.6258, 1.6623, 1.6226, 1.2844, 1.0803, 1.0716, 1.0799, 1.0854, 1.0806, 1.0617, 1.0679, 1.0369]}, "loxo_gamma0": {"id_mean": 77.9, "id_std": 38.3, "ood_mean": 74.2, "ood_std": 35.7, "ood_loss": 0.8265, "steps": [1, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900], "loss": [60.7832, 1.9265, 1.7885, 1.743, 1.6453, 1.6976, 1.616, 1.6412, 1.6497, 1.5912, 1.2421, 1.1015, 0.9236, 0.7628, 0.5533, 0.5502, 0.5337, 0.5232, 0.5284]}, "loxo_rel": {"id_mean": 81.4, "id_std": 31.3, "ood_mean": 75.7, "ood_std": 29.1, "ood_loss": 0.7911, "steps": [1, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900], "loss": [60.7703, 1.9274, 1.7914, 1.7361, 1.6827, 1.6453, 1.6417, 1.5945, 1.3864, 1.2025, 1.0445, 1.009, 0.9091, 0.7596, 0.6083, 0.5009, 0.4384, 0.4295, 0.4108]}}, "cyclic_z4": {"rope": {"id_mean": 35.4, "id_std": 1.3, "ood_mean": 29.9, "ood_std": 0.9, "ood_loss": 1.4612, "steps": [1, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900], "loss": [39.1932, 1.4176, 1.3703, 1.3609, 1.3275, 1.3421, 1.3212, 1.2962, 1.2808, 1.2794, 1.2631, 1.2533, 1.249, 1.2401, 1.2392, 1.2292, 1.2287, 1.2154, 1.2189]}, "loxo_collapsed": {"id_mean": 34.3, "id_std": 0.3, "ood_mean": 29.8, "ood_std": 0.2, "ood_loss": 1.311, "steps": [1, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900], "loss": [39.2102, 1.4314, 1.4201, 1.3517, 1.3424, 1.3437, 1.3135, 1.3082, 1.2891, 1.2831, 1.2675, 1.2636, 1.2609, 1.2428, 1.2396, 1.2368, 1.2382, 1.2255, 1.2252]}, "loxo_gamma0": {"id_mean": 41.0, "id_std": 1.4, "ood_mean": 33.1, "ood_std": 0.9, "ood_loss": 1.2426, "steps": [1, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900], "loss": [40.3969, 1.4023, 1.3318, 1.3388, 1.2661, 1.2573, 1.2495, 1.211, 1.1985, 1.1798, 1.1688, 1.1422, 1.1262, 1.1218, 1.1092, 1.1069, 1.1024, 1.0967, 1.101]}, "loxo_rel": {"id_mean": 45.6, "id_std": 4.0, "ood_mean": 35.4, "ood_std": 2.1, "ood_loss": 1.2027, "steps": [1, 50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 550, 600, 650, 700, 750, 800, 850, 900], "loss": [40.3152, 1.4917, 1.3992, 1.3109, 1.2802, 1.2551, 1.2335, 1.2153, 1.1824, 1.1556, 1.1469, 1.097, 1.0734, 1.0621, 1.0367, 1.0296, 1.0316, 1.0145, 1.0236]}}};
+const TASKS = [
+  ['rel_offset', 'Relative-Offset', 'L=64 -> 128'],
+  ['assoc_recall', 'Associative Recall', 'L=24 -> 48'],
+  ['cyclic_z4', 'Cyclic Z4 Tracking', 'L=32 -> 64'],
+];
+const VARIANTS = [
+  ['rope', 'RoPE', 'var(--chart-2)'],
+  ['loxo_collapsed', 'Coll.', 'var(--chart-4)'],
+  ['loxo_gamma0', 'g=0', 'var(--chart-3)'],
+  ['loxo_rel', 'Loxo', 'var(--chart-1)'],
+];
+
+const barGrid = document.getElementById('bar-grid');
+for (const [key, title, sub] of TASKS) {
+  const panel = document.createElement('div');
+  panel.className = 'panel';
+  const W = 210, H = 165, padL = 26, padR = 6, padT = 18, padB = 24;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const yMax = key === 'cyclic_z4' ? 60 : 100;
+  const ticks = key === 'cyclic_z4' ? [0, 20, 40, 60] : [0, 25, 50, 75, 100];
+  const yScale = v => padT + plotH * (1 - Math.min(v, yMax) / yMax);
+
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="165">';
+  for (const t of ticks) {
+    const y = yScale(t);
+    svg += '<line class="grid-line" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y + '" y2="' + y + '"/>';
+    svg += '<text class="axis-text" x="' + (padL - 4) + '" y="' + (y + 3) + '" text-anchor="end">' + t + '</text>';
+  }
+  svg += '<line class="axis-line" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + (padT + plotH) + '" y2="' + (padT + plotH) + '"/>';
+
+  const groups = [['id_mean', 'ID'], ['ood_mean', 'OOD 2x']];
+  const groupW = plotW / 2;
+  const barW = 14, gap = 4;
+  const totalBarsW = VARIANTS.length * barW + (VARIANTS.length - 1) * gap;
+
+  groups.forEach(([mKey, gLabel], gi) => {
+    const gx = padL + gi * groupW + (groupW - totalBarsW) / 2;
+    svg += '<text class="axis-text" x="' + (padL + gi * groupW + groupW / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + gLabel + '</text>';
+    VARIANTS.forEach(([vKey, _, color], vi) => {
+      const val = DATA[key][vKey][mKey];
+      const x = gx + vi * (barW + gap);
+      const y = yScale(val);
+      const h = Math.max(1, padT + plotH - y);
+      const opacity = gi === 1 ? '1' : '0.82';
+      svg += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + h + '" rx="2" fill="' + color + '" opacity="' + opacity + '"/>';
+      if (vKey === 'rope' || vKey === 'loxo_rel') {
+        const lblY = Math.max(10, y - 3);
+        svg += '<text class="val-text" x="' + (x + barW / 2) + '" y="' + lblY + '" text-anchor="middle">' + Math.round(val) + '</text>';
+      }
+    });
+  });
+  svg += '</svg>';
+  panel.innerHTML = '<div class="panel-head"><span class="panel-title">' + title + '</span><span class="panel-sub">' + sub + '</span></div>' + svg;
+  barGrid.appendChild(panel);
+}
+
+const lineGrid = document.getElementById('line-grid');
+for (const [key, title, sub] of TASKS) {
+  const panel = document.createElement('div');
+  panel.className = 'panel';
+  const W = 210, H = 148, padL = 30, padR = 8, padT = 10, padB = 22;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+
+  const steps = DATA[key]['rope'].steps.slice(1);
+  let yMax = -Infinity;
+  for (const [vKey] of VARIANTS) {
+    for (const v of DATA[key][vKey].loss.slice(1)) {
+      if (v > yMax) yMax = v;
+    }
+  }
+  const yMin = key === 'cyclic_z4' ? 0.9 : 0.0;
+  yMax = Math.ceil(yMax * 10) / 10;
+
+  const xScale = s => padL + plotW * ((s - 50) / (900 - 50));
+  const yScale = v => padT + plotH * (1 - (v - yMin) / Math.max(1e-6, yMax - yMin));
+
+  let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" height="148">';
+  for (let i = 0; i <= 3; i++) {
+    const tv = yMin + (yMax - yMin) * (i / 3);
+    const y = yScale(tv);
+    svg += '<line class="grid-line" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y + '" y2="' + y + '"/>';
+    svg += '<text class="axis-text" x="' + (padL - 4) + '" y="' + (y + 3) + '" text-anchor="end">' + tv.toFixed(1) + '</text>';
+  }
+  for (const s of [50, 450, 900]) {
+    svg += '<text class="axis-text" x="' + xScale(s) + '" y="' + (H - 5) + '" text-anchor="middle">' + s + '</text>';
+  }
+  svg += '<line class="axis-line" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + (padT + plotH) + '" y2="' + (padT + plotH) + '"/>';
+
+  for (const [vKey, _, color] of VARIANTS) {
+    const ys = DATA[key][vKey].loss.slice(1);
+    const pts = steps.map((s, i) => xScale(s).toFixed(1) + ',' + yScale(ys[i]).toFixed(1)).join(' ');
+    const sw = vKey === 'loxo_rel' ? '2.2' : (vKey === 'rope' ? '1.8' : '1.3');
+    const dash = (vKey === 'loxo_collapsed' || vKey === 'loxo_gamma0') ? ' stroke-dasharray="3 2"' : '';
+    svg += '<polyline fill="none" stroke="' + color + '" stroke-width="' + sw + '"' + dash + ' points="' + pts + '"/>';
+  }
+  svg += '</svg>';
+  panel.innerHTML = '<div class="panel-head"><span class="panel-title">' + title + '</span><span class="panel-sub">train loss</span></div>' + svg;
+  lineGrid.appendChild(panel);
+}
+</script>
+</body>
+</html>

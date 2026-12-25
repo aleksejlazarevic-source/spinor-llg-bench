@@ -1,0 +1,254 @@
+{
+  "StandardGPT": {
+    "params": 852864,
+    "train_s": 24.5,
+    "curve": [
+      {
+        "step": 400,
+        "val_bpb": 2.1389
+      },
+      {
+        "step": 800,
+        "val_bpb": 1.9442
+      },
+      {
+        "step": 1200,
+        "val_bpb": 1.8494
+      },
+      {
+        "step": 1800,
+        "val_bpb": 1.7559
+      },
+      {
+        "step": 2400,
+        "val_bpb": 1.7183
+      }
+    ],
+    "val_1x": 1.6949,
+    "val_2x": 2.3667,
+    "val_4x": 3.7013,
+    "val_8x": 4.4918,
+    "val_16x": 5.017,
+    "drift_4x": 2.0064,
+    "drift_16x": 3.3221,
+    "test_1x": 1.831,
+    "test_4x": 3.7634,
+    "k_extrap": {},
+    "fp_loss": 0.0,
+    "antipode_res": 0.0,
+    "lyap_lambda": 0.3312,
+    "kick_rec_k6_pct": 0.0,
+    "kick_rec_k12_pct": 0.0,
+    "s_act_outlier": 9.6,
+    "delta_w8a8": 0.0256,
+    "delta_q15": 0.01516,
+    "glial_tension": 0.0,
+    "glial_r": 0.0,
+    "glial_auroc": 0.5,
+    "glial_conflict_r": 0.0,
+    "glial_conflict_auroc": 0.5,
+    "glial_slow_r": 0.0,
+    "glial_slow_auroc": 0.5,
+    "passkey_512": {
+      "char_acc_pct": 0.0,
+      "passkey_bpb": 16.485
+    },
+    "sample": "Prince Andrew looked at the cross Rost\u00f3v took out to\r\nhim become way never more comproses and the future man into the battle and\r\nthe French in the first that the himself, and an operspecy a fene,\r\none intomorrelanooureaknd"
+  },
+  "LoopedGPT_StochK": {
+    "params": 425465,
+    "train_s": 34.8,
+    "curve": [
+      {
+        "step": 400,
+        "val_bpb": 2.1669
+      },
+      {
+        "step": 800,
+        "val_bpb": 1.971
+      },
+      {
+        "step": 1200,
+        "val_bpb": 1.8733
+      },
+      {
+        "step": 1800,
+        "val_bpb": 1.773
+      },
+      {
+        "step": 2400,
+        "val_bpb": 1.7283
+      }
+    ],
+    "val_1x": 1.708,
+    "val_2x": 2.5434,
+    "val_4x": 3.9567,
+    "val_8x": 4.7367,
+    "val_16x": 5.1932,
+    "drift_4x": 2.2487,
+    "drift_16x": 3.4853,
+    "test_1x": 1.8349,
+    "test_4x": 3.987,
+    "k_extrap": {
+      "4": 1.757,
+      "6": 1.7207,
+      "8": 1.7344,
+      "12": 1.8346,
+      "16": 2.0194,
+      "24": 2.5599
+    },
+    "fp_loss": 0.05344,
+    "antipode_res": 0.05344,
+    "lyap_lambda": 0.0954,
+    "kick_rec_k6_pct": -160.6,
+    "kick_rec_k12_pct": -362.1,
+    "s_act_outlier": 13.42,
+    "delta_w8a8": 0.0195,
+    "delta_q15": 0.01274,
+    "glial_tension": 0.0,
+    "glial_r": 0.0,
+    "glial_auroc": 0.5,
+    "glial_conflict_r": 0.0,
+    "glial_conflict_auroc": 0.5,
+    "glial_slow_r": 0.0,
+    "glial_slow_auroc": 0.5,
+    "passkey_512": {
+      "char_acc_pct": 0.0,
+      "passkey_bpb": 15.715
+    },
+    "sample": "Prince Andrew looked at the countess. She saw that there were posted for\r\nthe battles of the strange to him and to tear and that the services\r\nto allow at the tables angerince andrey-dettinhaly grentory.\r\nT\u00edlerentedingulooo"
+  },
+  "AssocHouseholderLLGv2": {
+    "params": 450188,
+    "train_s": 92.9,
+    "curve": [
+      {
+        "step": 400,
+        "val_bpb": 2.1581
+      },
+      {
+        "step": 800,
+        "val_bpb": 1.9714
+      },
+      {
+        "step": 1200,
+        "val_bpb": 1.8913
+      },
+      {
+        "step": 1800,
+        "val_bpb": 1.8095
+      },
+      {
+        "step": 2400,
+        "val_bpb": 1.7749
+      }
+    ],
+    "val_1x": 1.7623,
+    "val_2x": 1.7659,
+    "val_4x": 1.7342,
+    "val_8x": 1.7846,
+    "val_16x": 1.727,
+    "drift_4x": -0.0281,
+    "drift_16x": -0.0353,
+    "test_1x": 1.8908,
+    "test_4x": 1.8544,
+    "k_extrap": {
+      "4": 1.8402,
+      "6": 1.7736,
+      "8": 1.7769,
+      "12": 1.8364,
+      "16": 1.896,
+      "24": 1.9754
+    },
+    "fp_loss": 0.01246,
+    "antipode_res": 0.00994,
+    "lyap_lambda": -0.0224,
+    "kick_rec_k6_pct": 64.5,
+    "kick_rec_k12_pct": 69.0,
+    "s_act_outlier": 1.73,
+    "delta_w8a8": 0.0108,
+    "delta_q15": 0.01111,
+    "glial_tension": 0.522,
+    "glial_r": -0.3593,
+    "glial_auroc": 0.3067,
+    "glial_conflict_r": -0.2716,
+    "glial_conflict_auroc": 0.3817,
+    "glial_slow_r": -0.1799,
+    "glial_slow_auroc": 0.3891,
+    "passkey_512": {
+      "char_acc_pct": 0.0,
+      "passkey_bpb": 12.596
+    },
+    "sample": "Prince Andrew looked at the cross Rost\u00f3v to be a strictly because a feeling of the\r\nsoldiers, the front of a strange of the part of the princive and still had brought got anyone. The fines and great down the ridiculies and "
+  },
+  "Tier3_Ablation": {
+    "hash_table_mib": 3.5,
+    "gate_params": 8354,
+    "variants": {
+      "pure_neural": {
+        "val_1x": 1.7623,
+        "val_4x": 1.7343,
+        "test_1x": 1.8908,
+        "test_4x": 1.8545,
+        "g_hash": 0.265,
+        "g_copy": 0.284,
+        "passkey_512": {
+          "char_acc_pct": 0.0,
+          "passkey_bpb": 12.596
+        },
+        "passkey_1024": {
+          "char_acc_pct": 0.0,
+          "passkey_bpb": 12.595
+        }
+      },
+      "plus_cold_hash": {
+        "val_1x": 1.7491,
+        "val_4x": 1.7228,
+        "test_1x": 1.8876,
+        "test_4x": 1.8484,
+        "g_hash": 0.265,
+        "g_copy": 0.284,
+        "passkey_512": {
+          "char_acc_pct": 0.0,
+          "passkey_bpb": 12.774
+        },
+        "passkey_1024": {
+          "char_acc_pct": 0.0,
+          "passkey_bpb": 12.772
+        }
+      },
+      "plus_copy_radar": {
+        "val_1x": 1.7576,
+        "val_4x": 1.7195,
+        "test_1x": 1.8816,
+        "test_4x": 1.8152,
+        "g_hash": 0.265,
+        "g_copy": 0.284,
+        "passkey_512": {
+          "char_acc_pct": 2.8,
+          "passkey_bpb": 8.389
+        },
+        "passkey_1024": {
+          "char_acc_pct": 2.8,
+          "passkey_bpb": 8.385
+        }
+      },
+      "full_tier3": {
+        "val_1x": 1.7454,
+        "val_4x": 1.7107,
+        "test_1x": 1.8797,
+        "test_4x": 1.814,
+        "g_hash": 0.265,
+        "g_copy": 0.284,
+        "passkey_512": {
+          "char_acc_pct": 2.8,
+          "passkey_bpb": 8.557
+        },
+        "passkey_1024": {
+          "char_acc_pct": 2.8,
+          "passkey_bpb": 8.553
+        }
+      }
+    }
+  }
+}

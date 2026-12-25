@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
+    color: var(--foreground);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .stack { display: flex; flex-direction: column; gap: 14px; }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 600px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .two-col { grid-template-columns: 1fr !important; }
+  }
+  .card {
+    background: var(--card);
+    color: var(--card-foreground, var(--foreground));
+    border: 1px solid var(--border);
+    border-radius: var(--radius, 8px);
+    padding: 16px;
+  }
+  .kpi { padding: 12px 14px; }
+  .kpi-label {
+    font-size: 11px;
+    color: var(--muted-foreground, var(--muted));
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 4px;
+  }
+  .kpi-val {
+    font-family: var(--font-mono, monospace);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--chart-1);
+  }
+  .kpi-val.c2 { color: var(--chart-2); }
+  .kpi-val.c3 { color: var(--chart-3); }
+  .kpi-val.c4 { color: var(--success, var(--chart-4)); }
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--muted-foreground, var(--muted));
+    margin-top: 2px;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .panel-sub {
+    font-size: 11px;
+    color: var(--muted-foreground, var(--muted));
+    margin-bottom: 10px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    margin-bottom: 8px;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  svg { width: 100%; display: block; overflow: visible; }
+  .grid-line { stroke: var(--border); stroke-width: 1; stroke-dasharray: 2 3; }
+  .axis-line { stroke: var(--border); stroke-width: 1; }
+  .tick-txt { fill: var(--muted-foreground, var(--muted)); font-size: 10px; font-family: var(--font-mono, monospace); }
+  .val-txt { fill: var(--foreground); font-size: 10px; font-family: var(--font-mono, monospace); font-weight: 600; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  th, td {
+    text-align: right;
+    padding: 6px 6px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono, monospace);
+    white-space: nowrap;
+  }
+  th:first-child, td:first-child {
+    text-align: left;
+    font-family: var(--font-sans, sans-serif);
+    font-weight: 600;
+  }
+  th {
+    font-size: 10.5px;
+    color: var(--muted-foreground, var(--muted));
+    font-weight: 600;
+  }
+  tr:last-child td { border-bottom: none; }
+  .good { color: var(--success, var(--chart-2)); font-weight: 700; }
+  .bad { color: var(--destructive, var(--chart-5)); }
+</style>
+</head>
+<body>
+<div class="stack">
+  <!-- KPI strip -->
+  <div class="kpi-grid">
+    <div class="card kpi">
+      <div class="kpi-label">4× Context Drift</div>
+      <div class="kpi-val c4">−0.043</div>
+      <div class="kpi-sub">AssocLLG vs +1.944 GPT</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">Outlier Bound S_act</div>
+      <div class="kpi-val c2">1.73×</div>
+      <div class="kpi-sub">Exact √3 vs 8.46× GPT</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">VRAM @ T=512</div>
+      <div class="kpi-val">945 MB</div>
+      <div class="kpi-sub">3.5× less than Pairwise</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">EVAL mod 5 (ID)</div>
+      <div class="kpi-val c3">40.8%</div>
+      <div class="kpi-sub">+12.7 pp vs 1.7× GPT</div>
+    </div>
+  </div>
+
+  <!-- Charts row -->
+  <div class="two-col">
+    <!-- Chart 1: Zero-Shot Context Extrapolation -->
+    <div class="card">
+      <div class="panel-title">Zero-Shot Context Extrapolation (War &amp; Peace)</div>
+      <div class="panel-sub">Validation BPB ↓ (trained strictly at L=128)</div>
+      <div class="legend">
+        <span class="leg-item"><span class="dot" style="background:var(--chart-1)"></span>AssocHouseholderLLG (450K)</span>
+        <span class="leg-item"><span class="dot" style="background:var(--chart-2)"></span>PairwiseLLGGlial (448K)</span>
+        <span class="leg-item"><span class="dot" style="background:var(--chart-3)"></span>StandardGPT (853K)</span>
+        <span class="leg-item"><span class="dot" style="background:var(--chart-5)"></span>LoopedGPT (425K)</span>
+      </div>
+      <div id="chart-ctx" style="height:215px;"></div>
+    </div>
+
+    <!-- Chart 2: Hierarchical EVAL mod 5 -->
+    <div class="card">
+      <div class="panel-title">Hierarchical EVAL mod 5 Accuracy</div>
+      <div class="panel-sub">Single-pass accuracy % ↑ (trained 2–5 ops; chance = 20%)</div>
+      <div class="legend">
+        <span class="leg-item"><span class="dot" style="background:var(--chart-1)"></span>AssocLLG (115K)</span>
+        <span class="leg-item"><span class="dot" style="background:var(--chart-2)"></span>PairwiseLLG (113K)</span>
+        <span class="leg-item"><span class="dot" style="background:var(--chart-3)"></span>StandardGPT (198K)</span>
+        <span class="leg-item"><span class="dot" style="background:var(--chart-5)"></span>LoopedGPT (113K)</span>
+      </div>
+      <div id="chart-eval" style="height:215px;"></div>
+    </div>
+  </div>
+
+  <!-- Bottom: Full-width VRAM scaling + Full-width Scorecard -->
+  <div class="card">
+    <div class="panel-title">Long-Context Cost @ T=512 (B=8, RTX 3080)</div>
+    <div class="panel-sub">Peak training VRAM (MB) &amp; fwd+bwd step latency — O(T) Householder-WY cuts VRAM 3.5× vs O(T²) Pairwise LLG</div>
+    <div id="chart-vram" style="height:152px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="panel-title">War &amp; Peace Byte-LM Head-to-Head Scorecard</div>
+    <div class="panel-sub">Strict 1,600 steps (L=128, B=32, bf16) on RTX 3080 · Held-out Val &amp; Test · Per-tensor symmetric W8A8 INT8</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Params</th>
+          <th>Val 1×</th>
+          <th>Val 4×</th>
+          <th>Val 8×</th>
+          <th>Test 4×</th>
+          <th>Outlier S_act</th>
+          <th>ΔW8A8</th>
+          <th>Kick Rec%</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>StandardGPT</td>
+          <td>853K</td>
+          <td>1.753</td>
+          <td class="bad">3.697</td>
+          <td class="bad">4.533</td>
+          <td class="bad">3.769</td>
+          <td class="bad">8.46×</td>
+          <td>+0.024</td>
+          <td>0.0%</td>
+        </tr>
+        <tr>
+          <td>LoopedGPT (K=6)</td>
+          <td>425K</td>
+          <td>1.756</td>
+          <td class="bad">3.964</td>
+          <td class="bad">4.988</td>
+          <td class="bad">3.964</td>
+          <td class="bad">8.88×</td>
+          <td>+0.024</td>
+          <td class="bad">−146.6%</td>
+        </tr>
+        <tr>
+          <td>PairwiseLLGGlial (K=6)</td>
+          <td>448K</td>
+          <td>1.781</td>
+          <td class="good">1.738</td>
+          <td class="good">1.775</td>
+          <td class="good">1.851</td>
+          <td class="good">1.73×</td>
+          <td class="good">+0.017</td>
+          <td class="good">+48.9%</td>
+        </tr>
+        <tr>
+          <td>AssocHouseholderLLG (K=6)</td>
+          <td>450K</td>
+          <td>1.761</td>
+          <td class="good">1.718</td>
+          <td class="good">1.760</td>
+          <td class="good">1.831</td>
+          <td class="good">1.73×</td>
+          <td class="good">+0.017</td>
+          <td class="good">+42.7%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+(function() {
+  // 1. Line Chart: Context Extrapolation
+  const ctxEl = document.getElementById('chart-ctx');
+  const W = 310, H = 215, pad = { l: 34, r: 16, t: 14, b: 26 };
+  const xs = ['1× (128)', '2× (256)', '4× (512)', '8× (1024)'];
+  const series = [
+    { name: 'LoopedGPT', color: 'var(--chart-5)', dash: '4 3', pts: [1.7561, 2.4733, 3.9644, 4.9881] },
+    { name: 'StandardGPT', color: 'var(--chart-3)', dash: '4 3', pts: [1.7526, 2.3661, 3.6966, 4.5333] },
+    { name: 'PairwiseLLGGlial', color: 'var(--chart-2)', dash: '', pts: [1.7805, 1.7744, 1.7383, 1.7754] },
+    { name: 'AssocHouseholderLLG', color: 'var(--chart-1)', dash: '', pts: [1.7614, 1.7539, 1.7184, 1.7598] },
+  ];
+  const yMin = 1.5, yMax = 5.2;
+  const xPos = i => pad.l + (i / (xs.length - 1)) * (W - pad.l - pad.r);
+  const yPos = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * (H - pad.t - pad.b);
+
+  let svg1 = `<svg viewBox="0 0 ${W} ${H}" height="${H}">`;
+  for (const yv of [1.75, 2.5, 3.5, 4.5, 5.0]) {
+    const y = yPos(yv);
+    svg1 += `<line class="grid-line" x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}"/>`;
+    svg1 += `<text class="tick-txt" x="${pad.l - 5}" y="${y + 3}" text-anchor="end">${yv.toFixed(2)}</text>`;
+  }
+  xs.forEach((lbl, i) => {
+    svg1 += `<text class="tick-txt" x="${xPos(i)}" y="${H - 8}" text-anchor="middle">${lbl}</text>`;
+  });
+  series.forEach(s => {
+    const d = s.pts.map((v, i) => `${i === 0 ? 'M' : 'L'}${xPos(i).toFixed(1)},${yPos(v).toFixed(1)}`).join(' ');
+    svg1 += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.4" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''}/>`;
+    s.pts.forEach((v, i) => {
+      svg1 += `<circle cx="${xPos(i).toFixed(1)}" cy="${yPos(v).toFixed(1)}" r="3.4" fill="${s.color}"/>`;
+    });
+  });
+  // End-point labels (cleanly offset from lines)
+  svg1 += `<text class="val-txt" x="${xPos(3) - 6}" y="${yPos(4.9881) - 8}" text-anchor="end" style="fill:var(--chart-5)">4.99</text>`;
+  svg1 += `<text class="val-txt" x="${xPos(3) + 2}" y="${yPos(4.5333) + 16}" text-anchor="end" style="fill:var(--chart-3)">4.53</text>`;
+  svg1 += `<text class="val-txt" x="${xPos(3) - 4}" y="${yPos(1.7598) - 9}" text-anchor="end" style="fill:var(--chart-1)">1.76 (flat!)</text>`;
+  svg1 += `</svg>`;
+  ctxEl.innerHTML = svg1;
+
+  // 2. Grouped Bar Chart: EVAL mod 5
+  const evalEl = document.getElementById('chart-eval');
+  const groups = [
+    { label: 'ID (2–5 ops)', vals: [40.8, 37.6, 28.1, 32.5] },
+    { label: 'OOD (7–10)', vals: [28.6, 27.2, 24.6, 27.4] },
+    { label: 'D10 @ K=14', vals: [31.0, 29.4, 30.4, 27.8] },
+  ];
+  const barColors = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-5)'];
+  const eyMin = 15, eyMax = 46;
+  const eyPos = v => pad.t + (1 - (v - eyMin) / (eyMax - eyMin)) * (H - pad.t - pad.b);
+  let svg2 = `<svg viewBox="0 0 ${W} ${H}" height="${H}">`;
+  for (const yv of [20, 30, 40]) {
+    const y = eyPos(yv);
+    svg2 += `<line class="grid-line" x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}"/>`;
+    svg2 += `<text class="tick-txt" x="${pad.l - 5}" y="${y + 3}" text-anchor="end">${yv}%</text>`;
+  }
+  const gw = (W - pad.l - pad.r) / groups.length;
+  const bw = 15, gap = 3;
+  groups.forEach((g, gi) => {
+    const gx = pad.l + gi * gw + gw / 2;
+    const startX = gx - (4 * bw + 3 * gap) / 2;
+    svg2 += `<text class="tick-txt" x="${gx}" y="${H - 8}" text-anchor="middle">${g.label}</text>`;
+    g.vals.forEach((v, bi) => {
+      const bx = startX + bi * (bw + gap);
+      const by = eyPos(v);
+      const bh = eyPos(eyMin) - by;
+      svg2 += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw}" height="${bh.toFixed(1)}" rx="2.5" fill="${barColors[bi]}"/>`;
+      if (bi === 0) {
+        svg2 += `<text class="val-txt" x="${(bx + bw / 2).toFixed(1)}" y="${(by - 5).toFixed(1)}" text-anchor="middle">${v.toFixed(1)}%</text>`;
+      }
+    });
+  });
+  svg2 += `</svg>`;
+  evalEl.innerHTML = svg2;
+
+  // 3. Full-width Horizontal Bar Chart: VRAM @ T=512
+  const vramEl = document.getElementById('chart-vram');
+  const VW = 660, VH = 152;
+  const labelW = 158, rightW = 155, barMaxW = VW - labelW - rightW;
+  const vItems = [
+    { name: 'PairwiseLLGGlial (O(T²))', mb: 3316, ms: '267.8 ms/step', color: 'var(--chart-2)' },
+    { name: 'AssocHouseholderLLG (O(T))', mb: 945, ms: '162.4 ms/step', color: 'var(--chart-1)' },
+    { name: 'LoopedGPT (K=6, SDPA)', mb: 246, ms: '20.5 ms/step', color: 'var(--chart-5)' },
+    { name: 'StandardGPT (4L, SDPA)', mb: 138, ms: '11.0 ms/step', color: 'var(--chart-3)' },
+  ];
+  const maxMb = 3500;
+  let svg3 = `<svg viewBox="0 0 ${VW} ${VH}" height="${VH}">`;
+  vItems.forEach((it, i) => {
+    const y = 8 + i * 36;
+    const barW = Math.max(6, (it.mb / maxMb) * barMaxW);
+    svg3 += `<text class="tick-txt" x="0" y="${y + 15}" style="fill:var(--foreground);font-weight:600;font-size:11px;font-family:var(--font-sans,sans-serif)">${it.name}</text>`;
+    svg3 += `<rect x="${labelW}" y="${y + 4}" width="${barMaxW}" height="15" rx="4" fill="var(--secondary, var(--border))" opacity="0.3"/>`;
+    svg3 += `<rect x="${labelW}" y="${y + 4}" width="${barW.toFixed(1)}" height="15" rx="4" fill="${it.color}"/>`;
+    svg3 += `<text class="val-txt" x="${VW}" y="${y + 15}" text-anchor="end" style="font-size:11px">${it.mb.toLocaleString()} MB · ${it.ms}</text>`;
+  });
+  svg3 += `</svg>`;
+  vramEl.innerHTML = svg3;
+})();
+</script>
+</body>
+</html>

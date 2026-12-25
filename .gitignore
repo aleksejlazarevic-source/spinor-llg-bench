@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.pt
+*.pth
+*.bin
+.venv/
+carbonbrain/data/
+.DS_Store
